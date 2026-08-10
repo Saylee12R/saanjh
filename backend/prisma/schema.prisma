@@ -1,0 +1,80 @@
+// ─── Prisma Schema for Saanjh ─────────────────────────────────────────────────
+// Cultural Heritage Platform — India's Living Memory
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  USER
+  CONTRIBUTOR
+  MODERATOR
+  ADMIN
+}
+
+enum HeritageCategory {
+  ARCHITECTURE
+  ART
+  MUSIC
+  DANCE
+  CUISINE
+  FESTIVAL
+  CRAFT
+  LITERATURE
+  LANGUAGE
+  TRADITION
+}
+
+enum ContentStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  ARCHIVED
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  name        String
+  avatarUrl   String?
+  role        UserRole @default(USER)
+  isVerified  Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("users")
+  @@index([email])
+}
+
+model HeritageItem {
+  id          String           @id @default(cuid())
+  title       String
+  slug        String           @unique
+  description String           @db.Text
+  category    HeritageCategory
+  region      String
+  state       String
+  tags        String[]
+  imageUrls   String[]
+  status      ContentStatus    @default(DRAFT)
+  viewCount   Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@map("heritage_items")
+  @@index([category])
+  @@index([state])
+  @@index([status])
+  @@index([slug])
+}
