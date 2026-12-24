@@ -83,7 +83,10 @@ export const Navbar: React.FC = () => {
         {/* Mobile Menu Button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden p-1 text-brand-text hover:text-brand-primary transition-colors focus:outline-none"
+          className={`md:hidden p-1 transition-colors focus:outline-none ${isScrolled || isOpen
+            ? "text-brand-text hover:text-brand-primary"
+            : "text-white hover:text-white/80"
+            }`}
           aria-label="Toggle menu"
           id="mobile-menu-toggle"
         >

@@ -1,5 +1,5 @@
 // ─── Prisma Schema for Saanjh ─────────────────────────────────────────────────
-// Cultural Heritage Platform — India's Living Memory
+// Cultural Heritage & Smart Travel Planning Platform — India
 
 generator client {
   provider = "prisma-client-js"
@@ -21,15 +21,19 @@ enum UserRole {
 }
 
 enum HeritageCategory {
-  ARCHITECTURE
+  TEMPLE
+  FORT
+  PALACE
+  MONASTERY
+  MUSEUM
+  MOSQUE
+  CHURCH
+  MONUMENT
   ART
-  MUSIC
   DANCE
-  CUISINE
+  MUSIC
   FESTIVAL
   CRAFT
-  LITERATURE
-  LANGUAGE
   TRADITION
 }
 
@@ -40,41 +44,233 @@ enum ContentStatus {
   ARCHIVED
 }
 
-// ─── Models ───────────────────────────────────────────────────────────────────
+enum CostAvailability {
+  KNOWN
+  ESTIMATED
+  UNAVAILABLE
+}
+
+enum BudgetTier {
+  BUDGET
+  MID
+  COMFORT
+}
+
+// ─── Users & Personalization ──────────────────────────────────────────────────
 
 model User {
-  id          String   @id @default(cuid())
-  email       String   @unique
-  name        String
-  avatarUrl   String?
-  role        UserRole @default(USER)
-  isVerified  Boolean  @default(false)
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                  String     @id @default(cuid())
+  email               String     @unique
+  name                String
+  passwordHash        String?
+  avatarUrl           String?
+  role                UserRole   @default(USER)
+  preferredBudgetTier BudgetTier @default(MID)
+  isVerified          Boolean    @default(false)
+  isActive            Boolean    @default(true)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
 
-  @@map("users")
+  bookmarks Bookmark[]
+  trips     Trip[]
+
   @@index([email])
+  @@map("users")
+}
+
+// ─── Categories & Heritage Destinations ───────────────────────────────────────
+
+model Category {
+  id           String           @id @default(cuid())
+  code         HeritageCategory @unique
+  slug         String           @unique
+  name         String
+  description  String
+  icon         String?
+  displayOrder Int              @default(0)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  heritageItems HeritageItemCategory[]
+
+  @@index([displayOrder])
+  @@map("categories")
 }
 
 model HeritageItem {
-  id          String           @id @default(cuid())
-  title       String
-  slug        String           @unique
-  description String           @db.Text
-  category    HeritageCategory
-  region      String
-  state       String
-  tags        String[]
-  imageUrls   String[]
-  status      ContentStatus    @default(DRAFT)
-  viewCount   Int              @default(0)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  id              String           @id @default(cuid())
+  title           String
+  slug            String           @unique
+  summary         String?
+  description     String           @db.Text
+  category        HeritageCategory
+  city            String?
+  region          String
+  state           String
+  latitude        Float?
+  longitude       Float?
+  historicalEra   String?
+  timings         String?
+  avgVisitMins    Int              @default(90)
+  bestSeason      String?
+  entryFeeStatus  CostAvailability @default(UNAVAILABLE)
+  entryFeeIndian  Int?
+  entryFeeForeign Int?
+  entryFeeNotes   String?
+  highlights      String[]
+  tags            String[]
+  imageUrls       String[]
+  isUnesco        Boolean          @default(false)
+  status          ContentStatus    @default(DRAFT)
+  viewCount       Int              @default(0)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 
-  @@map("heritage_items")
+  categories HeritageItemCategory[]
+  bookmarks  Bookmark[]
+  tripStops  TripStop[]
+
   @@index([category])
   @@index([state])
+  @@index([isUnesco])
   @@index([status])
   @@index([slug])
+  @@index([latitude, longitude])
+  @@map("heritage_items")
+}
+
+model HeritageItemCategory {
+  heritageItemId String
+  categoryId     String
+  isPrimary      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  heritageItem HeritageItem @relation(fields: [heritageItemId], references: [id], onDelete: Cascade)
+  category     Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([heritageItemId, categoryId])
+  @@index([categoryId])
+  @@map("heritage_item_categories")
+}
+
+model Bookmark {
+  id             String   @id @default(cuid())
+  userId         String
+  heritageItemId String
+  createdAt      DateTime @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  heritageItem HeritageItem @relation(fields: [heritageItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, heritageItemId])
+  @@index([userId])
+  @@index([heritageItemId])
+  @@map("bookmarks")
+}
+
+// ─── Trips, Itineraries & Budget Estimates ────────────────────────────────────
+
+model Trip {
+  id                String     @id @default(cuid())
+  userId            String
+  title             String
+  originCity        String?
+  destinationRegion String
+  startDate         DateTime?
+  daysCount         Int
+  travelersCount    Int        @default(1)
+  budgetCapInr      Int?
+  budgetTier        BudgetTier @default(MID)
+  notes             String?    @db.Text
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  days           TripDay[]
+  budgetEstimate BudgetEstimate?
+
+  @@index([userId])
+  @@map("trips")
+}
+
+model TripDay {
+  id        String   @id @default(cuid())
+  tripId    String
+  dayNumber Int
+  title     String?
+  summary   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  trip  Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  stops TripStop[]
+
+  @@unique([tripId, dayNumber])
+  @@index([tripId])
+  @@map("trip_days")
+}
+
+model TripStop {
+  id                  String   @id @default(cuid())
+  tripDayId           String
+  heritageItemId      String?
+  customTitle         String?
+  latitude            Float?
+  longitude           Float?
+  orderIndex          Int
+  plannedDurationMins Int      @default(90)
+  travelFromPrevMins  Int?
+  distanceFromPrevKm  Float?
+  notes               String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  tripDay      TripDay       @relation(fields: [tripDayId], references: [id], onDelete: Cascade)
+  heritageItem HeritageItem? @relation(fields: [heritageItemId], references: [id], onDelete: SetNull)
+
+  @@index([tripDayId, orderIndex])
+  @@index([heritageItemId])
+  @@map("trip_stops")
+}
+
+model BudgetEstimate {
+  id                      String           @id @default(cuid())
+  tripId                  String           @unique
+  transportInr            Int
+  accommodationInr        Int
+  foodInr                 Int
+  ticketsInr              Int
+  localTransitInr         Int
+  miscInr                 Int
+  totalInr                Int
+  perPersonInr            Int
+  utilizationPct          Float?
+  ticketsCostStatus       CostAvailability @default(ESTIMATED)
+  unknownTicketSitesCount Int              @default(0)
+  isEstimateOnly          Boolean          @default(true)
+  assumptions             Json
+  updatedAt               DateTime         @updatedAt
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@map("budget_estimates")
+}
+
+model RegionCostProfile {
+  id                   String   @id @default(cuid())
+  state                String
+  city                 String?
+  budgetStayNightInr   Int
+  midStayNightInr      Int
+  comfortStayNightInr  Int
+  foodDayBudgetInr     Int
+  foodDayMidInr        Int
+  foodDayComfortInr    Int
+  localTransitDayInr   Int
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([state, city])
+  @@index([state])
+  @@map("region_cost_profiles")
 }

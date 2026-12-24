@@ -9,6 +9,7 @@ interface Destination {
   title: string;
   state: string;
   category: string;
+  isUnesco: boolean;
   image: string;
   description: string;
 }
@@ -17,14 +18,16 @@ const destinations: Destination[] = [
   {
     title: "Ajanta Caves",
     state: "Maharashtra",
-    category: "UNESCO Site",
+    category: "Monuments",
+    isUnesco: true,
     image: "/ajanta.png",
     description: "Witness ancient Buddhist rock-cut monuments, adorned with expressive murals and carvings dating back to the 2nd century BCE.",
   },
   {
     title: "Hampi",
     state: "Karnataka",
-    category: "Ruins & Forts",
+    category: "Forts",
+    isUnesco: true,
     image: "/hero.png",
     description: "Walk through the awe-inspiring stone ruins of the Vijayanagara Empire, showcasing spectacular monolithic monuments.",
   },
@@ -32,13 +35,15 @@ const destinations: Destination[] = [
     title: "Konark Sun Temple",
     state: "Odisha",
     category: "Temples",
+    isUnesco: true,
     image: "/konark.png",
     description: "Admire the 13th-century engineering marvel sculpted as a colossal solar chariot dedicated to the Sun God.",
   },
   {
     title: "Golden Temple",
     state: "Punjab",
-    category: "Sacred Spaces",
+    category: "Temples",
+    isUnesco: false,
     image: "/golden_temple.png",
     description: "Experience the serene spiritual beauty of Sri Harmandir Sahib, reflecting elegance on its surrounding sacred pool.",
   },
@@ -46,13 +51,15 @@ const destinations: Destination[] = [
     title: "Nalanda University",
     state: "Bihar",
     category: "Monasteries",
+    isUnesco: true,
     image: "/nalanda.png",
     description: "Explore the ruins of one of the ancient world's greatest centers of higher learning and Buddhist scholarship.",
   },
   {
     title: "Sanchi Stupa",
     state: "Madhya Pradesh",
-    category: "UNESCO Site",
+    category: "Monuments",
+    isUnesco: true,
     image: "/sanchi.png",
     description: "Discover the oldest stone structure in India, commissioned by Emperor Ashoka to house sacred Buddhist relics.",
   },
@@ -101,7 +108,7 @@ export const FeaturedDestinations: React.FC = () => {
             Timeless Heritage
           </h2>
           <p className="max-w-2xl mx-auto font-sans text-lg text-brand-secondary leading-8 font-light">
-            Explore extraordinary destinations where architecture, mythology and history come together to tell stories that continue to shape India's cultural identity.
+            Explore extraordinary destinations where architecture, mythology and history come together to tell stories that continue to shape India&apos;s cultural identity.
           </p>
         </motion.div>
 
@@ -131,10 +138,17 @@ export const FeaturedDestinations: React.FC = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 via-40% to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500" />
 
-                {/* Category Badge */}
-                <span className="absolute top-5 left-5 bg-white/15 backdrop-blur-xl border border-white/20 text-white text-[10px] uppercase tracking-[0.25em] font-medium px-4 py-2 rounded-full">
-                  {dest.category}
-                </span>
+                {/* Category & UNESCO Badges */}
+                <div className="absolute top-5 left-5 right-5 flex items-center justify-between gap-2">
+                  <span className="bg-white/15 backdrop-blur-xl border border-white/20 text-white text-[10px] uppercase tracking-[0.25em] font-medium px-4 py-2 rounded-full">
+                    {dest.category}
+                  </span>
+                  {dest.isUnesco && (
+                    <span className="bg-brand-accent/85 backdrop-blur-xl border border-white/20 text-white text-[10px] uppercase tracking-[0.2em] font-semibold px-3 py-1.5 rounded-full">
+                      UNESCO
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Card Body */}

@@ -1,10 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
-import { StatusCodes } from 'http-status-codes';
 import { Prisma } from '@prisma/client';
 import { AppError } from '@/utils/app.error';
 import { logger } from '@/config/logger';
 import { config } from '@/config';
-import { ApiResponse, ValidationError } from '@/types';
+import { ApiResponse } from '@/types';
 
 // ─── Prisma Error Mapping ─────────────────────────────────────────────────────
 function handlePrismaError(err: Prisma.PrismaClientKnownRequestError): AppError {
@@ -33,7 +32,6 @@ export function globalErrorHandler(
   err: Error,
   req: Request,
   res: Response,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _next: NextFunction
 ): void {
   let error: AppError;

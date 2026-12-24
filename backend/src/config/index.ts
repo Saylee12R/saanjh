@@ -1,56 +1,96 @@
 import dotenv from 'dotenv';
 import path from 'path';
+import { z } from 'zod';
 
 // Load environment variables from .env file
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
-// ─── Helper to require env vars ────────────────────────────────────────────
-function requireEnv(key: string): string {
-  const value = process.env[key];
-  if (!value) {
-    throw new Error(`Missing required environment variable: ${key}`);
-  }
-  return value;
+// ─── Environment Schema ─────────────────────────────────────────────────────
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  PORT: z.string().optional().transform((val) => (val ? parseInt(val, 10) : 5000)),
+  API_VERSION: z.string().default('v1'),
+  DATABASE_URL: z.string().url({ message: 'DATABASE_URL must be a valid connection string URL' }),
+  SHADOW_DATABASE_URL: z.string().url().optional(),
+  ALLOWED_ORIGINS: z
+    .string()
+    .default('http://localhost:3000')
+    .transform((val) => val.split(',').map((o) => o.trim())),
+  RATE_LIMIT_WINDOW_MS: z.string().optional().transform((val) => (val ? parseInt(val, 10) : 900000)),
+  RATE_LIMIT_MAX_REQUESTS: z.string().optional().transform((val) => (val ? parseInt(val, 10) : 100)),
+  LOG_LEVEL: z.string().default('info'),
+  JWT_SECRET: z.string().default('fallback_secret_change_in_production'),
+  JWT_EXPIRES_IN: z.string().default('7d'),
+  COOKIE_SECURE: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((val) => val === 'true'),
+  BCRYPT_SALT_ROUNDS: z.string().optional().transform((val) => (val ? parseInt(val, 10) : 12)),
+  GEMINI_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+  ORS_API_KEY: z.string().optional().default(''),
+  NOMINATIM_USER_AGENT: z.string().default('SaanjhHeritagePlatform/1.0'),
+});
+
+const parsedEnv = envSchema.safeParse(process.env);
+
+if (!parsedEnv.success) {
+  const formattedErrors = parsedEnv.error.format();
+  console.error('❌ Environment validation failed:', JSON.stringify(formattedErrors, null, 2));
+  throw new Error('Environment validation failed. Please check your .env file.');
 }
+
+const env = parsedEnv.data;
 
 // ─── Application Config ────────────────────────────────────────────────────
 export const config = {
   app: {
-    env: (process.env.NODE_ENV as 'development' | 'production' | 'test') || 'development',
-    port: parseInt(process.env.PORT || '5000', 10),
-    apiVersion: process.env.API_VERSION || 'v1',
-    isDev: (process.env.NODE_ENV || 'development') === 'development',
-    isProd: process.env.NODE_ENV === 'production',
-    isTest: process.env.NODE_ENV === 'test',
+    env: env.NODE_ENV,
+    port: env.PORT,
+    apiVersion: env.API_VERSION,
+    isDev: env.NODE_ENV === 'development',
+    isProd: env.NODE_ENV === 'production',
+    isTest: env.NODE_ENV === 'test',
   },
 
   db: {
-    url: requireEnv('DATABASE_URL'),
+    url: env.DATABASE_URL,
+    shadowUrl: env.SHADOW_DATABASE_URL,
   },
 
   cors: {
-    allowedOrigins: (process.env.ALLOWED_ORIGINS || 'http://localhost:3000')
-      .split(',')
-      .map((o) => o.trim()),
+    allowedOrigins: env.ALLOWED_ORIGINS,
   },
 
   rateLimit: {
-    windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10),
-    max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '100', 10),
+    windowMs: env.RATE_LIMIT_WINDOW_MS,
+    max: env.RATE_LIMIT_MAX_REQUESTS,
   },
 
   log: {
-    level: process.env.LOG_LEVEL || 'info',
+    level: env.LOG_LEVEL,
   },
 
   jwt: {
-    secret: process.env.JWT_SECRET || 'fallback_secret_change_in_production',
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
+    secret: env.JWT_SECRET,
+    expiresIn: env.JWT_EXPIRES_IN,
   },
 
   bcrypt: {
-    saltRounds: parseInt(process.env.BCRYPT_SALT_ROUNDS || '12', 10),
+    saltRounds: env.BCRYPT_SALT_ROUNDS,
+  },
+
+  cookie: {
+    secure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
+  },
+
+  external: {
+    geminiApiKey: env.GEMINI_API_KEY,
+    geminiModel: env.GEMINI_MODEL,
+    orsApiKey: env.ORS_API_KEY,
+    nominatimUserAgent: env.NOMINATIM_USER_AGENT,
   },
 } as const;
 
 export type AppConfig = typeof config;
+

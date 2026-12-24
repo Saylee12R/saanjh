@@ -31,12 +31,12 @@
   }
   
   ::-webkit-scrollbar-thumb {
-    background: #8A5A44/30;
+    background: rgba(138, 90, 68, 0.3);
     border-radius: 9999px;
   }
   
   ::-webkit-scrollbar-thumb:hover {
-    background: #8A5A44/60;
+    background: rgba(138, 90, 68, 0.6);
   }
 }
 

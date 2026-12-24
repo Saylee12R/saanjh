@@ -106,7 +106,7 @@ export function WhySaanjh() {
 
             </div>
 
-            <h2 className="mt-5 font-serif text-[52px] md:text-[56px] leading-[1.08] text-brand-text whitespace-nowrap">
+            <h2 className="mt-5 font-serif text-[44px] sm:text-[52px] md:text-[56px] leading-[1.08] text-brand-text">
               Beyond Monuments
               <br />
               Into Stories.
@@ -114,7 +114,7 @@ export function WhySaanjh() {
             <p className="mt-6 max-w-[500px] text-lg leading-8 text-brand-secondary">
 
               Saanjh brings together history, storytelling, and technology
-              to preserve India's timeless monuments. Discover forgotten places,
+              to preserve India&apos;s timeless monuments. Discover forgotten places,
               understand their stories, and experience heritage beyond the pages of a guidebook.
 
             </p>

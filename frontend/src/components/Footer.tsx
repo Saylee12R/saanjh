@@ -39,7 +39,7 @@ export const Footer: React.FC = () => {
           <div className="w-20 h-px bg-brand-primary/30 mb-8" />
           <span className="font-serif font-semibold text-[3.4rem] leading-none  tracking-tight text-brand-primary">Saanjh</span>
           <p className="mt-6 font-sans text-sm md:text-base text-[#7E746C] font-light max-w-[320px] leading-8 text-[15px]">
-            Documenting and preserving India's living heritage for future generations.
+            Documenting and preserving India&apos;s living heritage for future generations.
           </p>
           <div className="mt-8 space-y-3 ">
             <span className="text-xs uppercase tracking-wider font-semibold text-brand-text block">
@@ -162,7 +162,7 @@ export const Footer: React.FC = () => {
           </p>
 
           <p className="text-xs text-brand-secondary/50">
-            Built to preserve India's stories.
+            Built to preserve India&apos;s stories.
           </p>
         </div>
 

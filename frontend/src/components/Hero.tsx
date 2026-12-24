@@ -74,7 +74,7 @@ to-black/60 backdrop-brightness-[0.85]" />
             variants={itemVariants}
             className=" font-sans text-base md:text-lg leading-8 max-w-lg text-white/80 font-light "
           >
-            Explore India's living heritage through AI-powered storytelling,
+            Explore India&apos;s living heritage through AI-powered storytelling,
             interactive maps, virtual experiences, and carefully curated cultural journeys.
           </motion.p>
 

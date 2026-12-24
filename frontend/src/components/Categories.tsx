@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 interface Category {
+  slug: string;
   name: string;
   count: number;
   description: string;
@@ -36,48 +37,56 @@ const itemVariants = {
 
 const categories: Category[] = [
   {
+    slug: "TEMPLE",
     name: "Temples",
     count: 142,
     description: "Sacred architecture & devotion.",
     icon: Compass,
   },
   {
+    slug: "FORT",
     name: "Forts",
     count: 85,
     description: "Kingdoms and forgotten dynasties.",
     icon: Castle,
   },
   {
+    slug: "MONASTERY",
     name: "Monasteries",
     count: 48,
     description: "Meditation and learning.",
     icon: Globe,
   },
   {
+    slug: "MUSEUM",
     name: "Museums",
     count: 67,
     description: "Preserving cultural treasures.",
     icon: Library,
   },
   {
-    name: "UNESCO Sites",
-    count: 42,
-    description: "World heritage landmarks.",
+    slug: "MONUMENT",
+    name: "Monuments",
+    count: 74,
+    description: "Iconic memorials & rock-cut caves.",
     icon: Landmark,
   },
   {
+    slug: "MOSQUE",
     name: "Mosques",
     count: 53,
     description: "Islamic architectural masterpieces.",
     icon: Moon,
   },
   {
+    slug: "CHURCH",
     name: "Churches",
     count: 36,
     description: "Colonial spiritual heritage.",
     icon: Church,
   },
   {
+    slug: "PALACE",
     name: "Palaces",
     count: 31,
     description: "Royal grandeur preserved.",

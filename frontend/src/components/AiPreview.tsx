@@ -8,22 +8,20 @@ export const AiPreview: React.FC = () => {
   const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
-    const timer1 = setTimeout(() => setActiveStep(1), 1000); // Show user message
-    const timer2 = setTimeout(() => setActiveStep(2), 2200); // Show AI typing
-    const timer3 = setTimeout(() => setActiveStep(3), 4000); // Show AI response
+    const timers: ReturnType<typeof setTimeout>[] = [];
 
-    // Reset loop every 12 seconds
-    const interval = setInterval(() => {
+    const runSequence = () => {
       setActiveStep(0);
-      setTimeout(() => setActiveStep(1), 1000);
-      setTimeout(() => setActiveStep(2), 2200);
-      setTimeout(() => setActiveStep(3), 4000);
-    }, 15000);
+      timers.push(setTimeout(() => setActiveStep(1), 1000));
+      timers.push(setTimeout(() => setActiveStep(2), 2200));
+      timers.push(setTimeout(() => setActiveStep(3), 4000));
+    };
+
+    runSequence();
+    const interval = setInterval(runSequence, 15000);
 
     return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-      clearTimeout(timer3);
+      timers.forEach(clearTimeout);
       clearInterval(interval);
     };
   }, []);
@@ -51,7 +49,7 @@ export const AiPreview: React.FC = () => {
           </h2>
 
           <p className="max-w-[390px] font-sans text-base md:text-lg text-[#6F645B] leading-relaxed font-light">
-            Explore India's heritage through natural conversations.
+            Explore India&apos;s heritage through natural conversations.
             Ask about architecture, dynasties, hidden legends, or plan your next journey.
           </p>
 
@@ -149,7 +147,7 @@ export const AiPreview: React.FC = () => {
                     <div className="bg-[#FAF6F1] border border-[#F1E6D8] text-[#43352C] rounded-2xl rounded-tl-none px-5 py-3 max-w-[92%] space-y-2">
                       <p className="font-light leading-7 text-[15px]">
                         The musical pillars of the Vittala Temple are known for producing musical notes when gently struck.
-                        Built during the Vijayanagara Empire, they remain one of India's greatest engineering mysteries.
+                        Built during the Vijayanagara Empire, they remain one of India&apos;s greatest engineering mysteries.
                       </p>
                       <p className="font-light text-xs text-brand-accent/80 leading-relaxed italic border-t border-white/5 pt-2">
                         Key elements include the Virupaksha Temple, monolithic Narasimha, and the musical stone pillars.
