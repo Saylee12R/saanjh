@@ -24,12 +24,36 @@ const envSchema = z.object({
   COOKIE_SECURE: z
     .enum(['true', 'false'])
     .optional()
-    .transform((val) => val === 'true'),
+    .transform((val) => (val === undefined ? undefined : val === 'true')),
+  COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).optional(),
   BCRYPT_SALT_ROUNDS: z.string().optional().transform((val) => (val ? parseInt(val, 10) : 12)),
   GEMINI_API_KEY: z.string().optional().default(''),
   GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
   ORS_API_KEY: z.string().optional().default(''),
   NOMINATIM_USER_AGENT: z.string().default('SaanjhHeritagePlatform/1.0'),
+}).superRefine((data, ctx) => {
+  const effectiveCookieSecure = data.COOKIE_SECURE ?? data.NODE_ENV === 'production';
+  if (data.COOKIE_SAME_SITE === 'none' && !effectiveCookieSecure) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['COOKIE_SAME_SITE'],
+      message: 'COOKIE_SAME_SITE=none requires COOKIE_SECURE=true.',
+    });
+  }
+  if (data.NODE_ENV === 'production') {
+    const insecureSecrets = new Set([
+      'fallback_secret_change_in_production',
+      'your_super_secret_jwt_key_change_in_production',
+    ]);
+    if (insecureSecrets.has(data.JWT_SECRET) || data.JWT_SECRET.length < 32) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['JWT_SECRET'],
+        message:
+          'In production, JWT_SECRET must be a unique secret of at least 32 characters.',
+      });
+    }
+  }
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -82,6 +106,7 @@ export const config = {
 
   cookie: {
     secure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
+    sameSite: env.COOKIE_SAME_SITE ?? 'lax',
   },
 
   external: {

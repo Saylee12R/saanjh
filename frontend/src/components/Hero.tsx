@@ -1,13 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Search, X } from "lucide-react";
 import { Button } from "./ui/button";
 
 export const Hero: React.FC = () => {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [showVideo, setShowVideo] = useState(false);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    router.push(trimmed ? `/explore?search=${encodeURIComponent(trimmed)}` : "/explore");
+  };
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -106,8 +114,9 @@ to-black/60 backdrop-brightness-[0.85]" />
           </motion.div>
 
           {/* Floating Glass Search Bar */}
-          <motion.div
+          <motion.form
             variants={itemVariants}
+            onSubmit={handleSearchSubmit}
             className="w-full max-w-2xl mt-8"
           >
             <div className=" flex items-center w-full rounded-full border border-white/20 bg-white/10 backdrop-blur-xl px-7 py-4 shadow-xl hover:bg-white/15 transition-all duration-300"
@@ -121,7 +130,7 @@ to-black/60 backdrop-brightness-[0.85]" />
                 className="w-full bg-transparent text-white placeholder:text-white/50 outline-none text-lg font-light tracking-wide "
               />
             </div>
-          </motion.div>
+          </motion.form>
         </motion.div>
       </div>
 

@@ -2,6 +2,7 @@ import express, { Application, Request, Response } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import compression from 'compression';
+import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
 import pinoHttp from 'pino-http';
@@ -10,6 +11,7 @@ import { config } from '@/config';
 import { logger } from '@/config/logger';
 import { requestIdMiddleware } from '@/middleware/request-id.middleware';
 import { globalErrorHandler, notFoundHandler } from '@/middleware/error.middleware';
+import { AppError } from '@/utils/app.error';
 import apiRoutes from '@/routes';
 
 // ─── Create Express Application ───────────────────────────────────────────────
@@ -37,7 +39,7 @@ app.use(
       if (config.cors.allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      callback(new Error(`CORS: Origin '${origin}' is not allowed.`));
+      callback(AppError.forbidden(`CORS: Origin '${origin}' is not allowed.`));
     },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id'],
@@ -91,9 +93,10 @@ if (config.app.isDev) {
   );
 }
 
-// ─── Body Parsers ─────────────────────────────────────────────────────────────
+// ─── Body & Cookie Parsers ───────────────────────────────────────────────────
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(cookieParser());
 
 // ─── API Root Info ────────────────────────────────────────────────────────────
 app.get('/', (_req: Request, res: Response) => {

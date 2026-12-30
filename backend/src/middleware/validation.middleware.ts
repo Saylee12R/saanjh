@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { AnyZodObject, ZodError } from 'zod';
+import { ZodError, ZodTypeAny } from 'zod';
 import { StatusCodes } from 'http-status-codes';
 import { ValidationError, ApiResponse } from '@/types';
 
@@ -13,7 +13,7 @@ type ValidationTarget = 'body' | 'query' | 'params';
  * Usage:
  *   router.post('/path', validate(MySchema, 'body'), myController);
  */
-export function validate(schema: AnyZodObject, target: ValidationTarget = 'body') {
+export function validate(schema: ZodTypeAny, target: ValidationTarget = 'body') {
   return (req: Request, res: Response, next: NextFunction): void => {
     try {
       // Parse and replace — this coerces and strips unknown fields

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   Castle,
@@ -193,7 +194,10 @@ export const Categories: React.FC = () => {
 
                   {/* Footer */}
 
-                  <div className="border-t border-brand-border/40 px-5 py-3 flex items-center justify-between">
+                  <Link
+                    href={`/explore?category=${cat.slug}`}
+                    className="border-t border-brand-border/40 px-5 py-3 flex items-center justify-between"
+                  >
 
                     <div>
 
@@ -217,7 +221,7 @@ export const Categories: React.FC = () => {
 
                     </div>
 
-                  </div>
+                  </Link>
 
                 </div>
               </motion.div>

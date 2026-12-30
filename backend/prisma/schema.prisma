@@ -56,6 +56,12 @@ enum BudgetTier {
   COMFORT
 }
 
+enum AiMessageRole {
+  USER
+  ASSISTANT
+  TOOL
+}
+
 // ─── Users & Personalization ──────────────────────────────────────────────────
 
 model User {
@@ -71,8 +77,9 @@ model User {
   createdAt           DateTime   @default(now())
   updatedAt           DateTime   @updatedAt
 
-  bookmarks Bookmark[]
-  trips     Trip[]
+  bookmarks       Bookmark[]
+  trips           Trip[]
+  aiConversations AiConversation[]
 
   @@index([email])
   @@map("users")
@@ -185,9 +192,10 @@ model Trip {
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
 
-  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   days           TripDay[]
   budgetEstimate BudgetEstimate?
+  conversations  AiConversation[]
 
   @@index([userId])
   @@map("trips")
@@ -273,4 +281,36 @@ model RegionCostProfile {
   @@unique([state, city])
   @@index([state])
   @@map("region_cost_profiles")
+}
+
+// ─── AI Travel Agent Conversations ────────────────────────────────────────────
+
+model AiConversation {
+  id        String   @id @default(cuid())
+  userId    String
+  tripId    String?
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip     Trip?       @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  messages AiMessage[]
+
+  @@index([userId, updatedAt])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id             String        @id @default(cuid())
+  conversationId String
+  role           AiMessageRole
+  content        String        @db.Text
+  structuredPlan Json?
+  createdAt      DateTime      @default(now())
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("ai_messages")
 }

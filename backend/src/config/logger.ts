@@ -4,6 +4,14 @@ import { config } from '@/config';
 // ─── Logger Instance ────────────────────────────────────────────────────────
 export const logger = pino({
   level: config.log.level,
+  redact: {
+    paths: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'res.headers["set-cookie"]',
+    ],
+    censor: '[REDACTED]',
+  },
   ...(config.app.isDev && {
     transport: {
       target: 'pino-pretty',

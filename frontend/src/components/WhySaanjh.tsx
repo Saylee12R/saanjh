@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import {
@@ -141,12 +142,14 @@ export function WhySaanjh() {
 
             </div>
 
-            <button
-              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-brand-primary px-10 py-4 text-[15px] font-medium shadow-lg hover:shadow-xl text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl "  >
+            <Link
+              href="/explore"
+              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-brand-primary px-10 py-4 text-[15px] font-medium shadow-lg hover:shadow-xl text-white transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl "
+            >
               Discover Heritage
 
               <ArrowRight className="h-5 w-5 transition-transform duration-300 group-hover:translate-x-1" />
-            </button>
+            </Link>
 
           </motion.div>
 

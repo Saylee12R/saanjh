@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Send, Bot, User } from "lucide-react";
+import { Sparkles, Send, Bot, User, ArrowRight } from "lucide-react";
 
 export const AiPreview: React.FC = () => {
   const [activeStep, setActiveStep] = useState(0);
@@ -67,6 +68,16 @@ export const AiPreview: React.FC = () => {
             <span className="px-2.5 py-1 rounded-full bg-[#FBF7F3] border border-[#EFE6DD] text-xs">
               Hidden Stories
             </span>
+          </div>
+
+          <div>
+            <Link
+              href="/planner"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-primary px-6 py-3 text-sm font-medium text-white shadow-md hover:bg-brand-primary/90 transition-all"
+            >
+              Try AI Travel Planner
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </div>
 

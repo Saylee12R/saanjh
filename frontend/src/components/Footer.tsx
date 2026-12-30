@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   Mail,
@@ -17,18 +17,31 @@ import { FaXTwitter } from "react-icons/fa6";
 
 export const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterNotice, setNewsletterNotice] = useState<string | null>(null);
+
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newsletterEmail.trim();
+    if (!trimmed || !trimmed.includes("@")) {
+      setNewsletterNotice("Please enter a valid email address.");
+      return;
+    }
+    setNewsletterEmail("");
+    setNewsletterNotice("Thanks for your interest — reach us anytime at curator@saanjh.in.");
+  };
 
   const exploreLinks = [
-    { label: "Explore Heritage", href: "#explore" },
-    { label: "Landmark Categories", href: "#categories" },
-    { label: "Curator Stories", href: "#stories" },
-    { label: "Platform Mission", href: "#about" },
+    { label: "Explore Heritage", href: "/explore" },
+    { label: "AI Travel Planner", href: "/planner" },
+    { label: "Landmark Categories", href: "/#categories" },
+    { label: "Platform Mission", href: "/#about" },
   ];
 
   const complianceLinks = [
-    { label: "Privacy Policy", href: "#privacy" },
-    { label: "Terms of Service", href: "#terms" },
-    { label: "Archival Policy", href: "#archival" },
+    { label: "Traveler Dashboard", href: "/dashboard" },
+    { label: "Sign In", href: "/login" },
+    { label: "Create Account", href: "/register" },
   ];
 
   return (
@@ -45,16 +58,32 @@ export const Footer: React.FC = () => {
             <span className="text-xs uppercase tracking-wider font-semibold text-brand-text block">
               STAY UPDATED
             </span>
-            <div className="flex max-w-sm rounded-full border border-brand-border py-2 px-1  bg-[#FAF7F2]/50 hover:bg-white focus-within:border-brand-primary transition-all duration-300">
+            <form
+              onSubmit={handleNewsletterSubmit}
+              className="flex max-w-sm rounded-full border border-brand-border py-2 px-1  bg-[#FAF7F2]/50 hover:bg-white focus-within:border-brand-primary transition-all duration-300"
+            >
               <input
                 type="email"
+                aria-label="Email address for updates"
                 placeholder="Enter email address"
+                value={newsletterEmail}
+                onChange={(e) => {
+                  setNewsletterEmail(e.target.value);
+                  if (newsletterNotice) setNewsletterNotice(null);
+                }}
                 className="bg-transparent border-none outline-none px-4 py-1 w-full text-sm font-sans text-brand-text placeholder:text-[#9A9087]"
               />
-              <button className="h-10 w-10 rounded-full bg-brand-primary text-white flex items-center justify-center hover:bg-[#8E5A3F] active:scale-95 transition"  >
+              <button
+                type="submit"
+                aria-label="Subscribe for updates"
+                className="h-10 w-10 rounded-full bg-brand-primary text-white flex items-center justify-center hover:bg-[#8E5A3F] active:scale-95 transition cursor-pointer"
+              >
                 <ArrowRight className="h-5 w-5 text-white transition-transform duration-300 group-hover:translate-x-0.5" />
               </button>
-            </div>
+            </form>
+            {newsletterNotice && (
+              <p className="text-xs text-brand-primary">{newsletterNotice}</p>
+            )}
           </div>
         </div>
 
@@ -77,10 +106,10 @@ export const Footer: React.FC = () => {
           </ul>
         </div>
 
-        {/* Column 3: Legal & Support */}
+        {/* Column 3: Account & Planning */}
         <div className="md:col-span-2 space-y-4 pt-8">
           <span className="tracking-[0.18em] text-[11px] uppercase font-semibold text-brand-text block">
-            Legal & Trust
+            Traveler
           </span>
           <ul className="space-y-3">
             {complianceLinks.map((link) => (
@@ -124,27 +153,30 @@ export const Footer: React.FC = () => {
           {/* Social Icons */}
           <div className="flex items-center gap-5 pt-2">
             <Link
-              href="https://github.com/your-username"
+              href="https://github.com"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="GitHub"
               className="text-brand-secondary hover:text-brand-primary hover:-translate-y-0.5 transition-all duration-300"
             >
               <FaGithub className="text-[20px]" />
             </Link>
 
             <Link
-              href="https://instagram.com/your-handle"
+              href="https://instagram.com"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Instagram"
               className="text-brand-secondary hover:text-brand-primary hover:-translate-y-0.5 transition-all duration-300"
             >
               <FaInstagram className="text-[20px]" />
             </Link>
 
             <Link
-              href="https://twitter.com/your-handle"
+              href="https://x.com"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="X (Twitter)"
               className="text-brand-secondary hover:text-brand-primary hover:-translate-y-0.5 transition-all duration-300"
             >
               <FaXTwitter className="text-[20px]" />

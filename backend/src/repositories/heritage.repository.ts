@@ -123,4 +123,48 @@ export const heritageRepository = {
       where: { id },
     });
   },
+
+  async findPublishedWithCoordinates(excludeId?: string) {
+    return prisma.heritageItem.findMany({
+      where: {
+        status: ContentStatus.PUBLISHED,
+        latitude: { not: null },
+        longitude: { not: null },
+        ...(excludeId && { id: { not: excludeId } }),
+      },
+    });
+  },
+
+  async findFilterMetadata() {
+    const [stateRows, categoryRows, unescoCount, totalPublished] =
+      await Promise.all([
+        prisma.heritageItem.findMany({
+          where: { status: ContentStatus.PUBLISHED },
+          select: { state: true },
+          distinct: ['state'],
+          orderBy: { state: 'asc' },
+        }),
+        prisma.heritageItem.groupBy({
+          by: ['category'],
+          where: { status: ContentStatus.PUBLISHED },
+          _count: { category: true },
+        }),
+        prisma.heritageItem.count({
+          where: { status: ContentStatus.PUBLISHED, isUnesco: true },
+        }),
+        prisma.heritageItem.count({
+          where: { status: ContentStatus.PUBLISHED },
+        }),
+      ]);
+
+    return {
+      states: stateRows.map((r) => r.state),
+      categories: categoryRows.map((r) => ({
+        category: r.category,
+        count: r._count.category,
+      })),
+      unescoCount,
+      totalPublished,
+    };
+  },
 };

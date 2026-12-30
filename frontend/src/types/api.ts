@@ -55,6 +55,8 @@ export interface CategoryDto {
   itemCount?: number;
 }
 
+export type ContentStatus = "DRAFT" | "PENDING_REVIEW" | "PUBLISHED" | "ARCHIVED";
+
 export interface HeritageItemDto {
   id: string;
   title: string;
@@ -80,6 +82,7 @@ export interface HeritageItemDto {
   tags: string[];
   imageUrls: string[];
   isUnesco: boolean;
+  status?: ContentStatus;
   viewCount: number;
   createdAt: string;
   updatedAt: string;
@@ -93,6 +96,7 @@ export interface UserDto {
   role: UserRole;
   preferredBudgetTier: BudgetTier;
   isVerified: boolean;
+  isActive?: boolean;
 }
 
 export interface BookmarkDto {
@@ -124,6 +128,12 @@ export interface TripDayDto {
   stops: TripStopDto[];
 }
 
+export interface BudgetAlternativeDto {
+  label: string;
+  projectedTotalInr: number;
+  savingsInr: number;
+}
+
 export interface BudgetEstimateDto {
   transportInr: number;
   accommodationInr: number;
@@ -134,11 +144,13 @@ export interface BudgetEstimateDto {
   totalInr: number;
   perPersonInr: number;
   utilizationPct: number | null;
+  isOverBudget?: boolean;
   ticketsCostStatus: CostAvailability;
   unknownTicketSitesCount: number;
   isEstimateOnly: boolean;
   assumptions: string[];
-  updatedAt: string;
+  alternatives?: BudgetAlternativeDto[];
+  updatedAt?: string;
 }
 
 export interface TripDto {
@@ -156,4 +168,109 @@ export interface TripDto {
   budgetEstimate?: BudgetEstimateDto | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface HeritageFilterMetadataDto {
+  states: string[];
+  categories: Array<{
+    category: HeritageCategory;
+    count: number;
+  }>;
+  unescoCount: number;
+  totalPublished: number;
+}
+
+export interface NearbyHeritageItemDto extends HeritageItemDto {
+  distanceKm: number;
+}
+
+export interface RouteLegDto {
+  fromIndex: number;
+  toIndex: number;
+  distanceKm: number;
+  durationMins: number;
+}
+
+export interface GeoRouteResponseDto {
+  profile: "driving-car" | "foot-walking";
+  totalDistanceKm: number;
+  totalDurationMins: number;
+  legs: RouteLegDto[];
+  geometry: {
+    type: "LineString";
+    coordinates: [number, number][];
+  };
+  isApproximate: boolean;
+  provider: "openrouteservice" | "haversine_fallback";
+  cached: boolean;
+  notice?: string;
+}
+
+export interface AiPlanStopDto {
+  heritageItemId?: string | null;
+  customTitle: string;
+  plannedDurationMins: number;
+  notes?: string | null;
+}
+
+export interface AiPlanDayDto {
+  dayNumber: number;
+  title: string;
+  summary?: string | null;
+  stops: AiPlanStopDto[];
+}
+
+export interface AiGroundedPlanSiteDto {
+  id: string;
+  slug: string;
+  title: string;
+  region: string;
+  state: string;
+  latitude: number | null;
+  longitude: number | null;
+  entryFeeStatus: CostAvailability;
+  entryFeeIndian: number | null;
+  isUnesco: boolean;
+  category: HeritageCategory;
+}
+
+export interface AiStructuredPlanDto {
+  title: string;
+  originCity?: string | null;
+  destinationRegion: string;
+  daysCount: number;
+  travelersCount: number;
+  budgetCapInr?: number | null;
+  budgetTier: BudgetTier;
+  days: AiPlanDayDto[];
+  disclaimers: string[];
+  heritageSites: Record<string, AiGroundedPlanSiteDto>;
+  budgetEstimate: BudgetEstimateDto;
+}
+
+export interface AiChatResponseDto {
+  conversationId: string | null;
+  messageId: string | null;
+  replyText: string;
+  plan: AiStructuredPlanDto | null;
+  persisted: boolean;
+}
+
+export interface AiConversationMessageDto {
+  id: string;
+  role: "USER" | "ASSISTANT" | "TOOL";
+  content: string;
+  structuredPlan?: AiStructuredPlanDto | null;
+  createdAt: string;
+}
+
+export interface AiConversationSummaryDto {
+  id: string;
+  title: string;
+  tripId: string | null;
+  updatedAt: string;
+}
+
+export interface AiConversationDetailDto extends AiConversationSummaryDto {
+  messages: AiConversationMessageDto[];
 }

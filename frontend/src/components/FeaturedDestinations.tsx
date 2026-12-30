@@ -2,10 +2,12 @@
 
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { MapPin, ArrowUpRight } from "lucide-react";
 
 interface Destination {
+  slug: string;
   title: string;
   state: string;
   category: string;
@@ -16,6 +18,7 @@ interface Destination {
 
 const destinations: Destination[] = [
   {
+    slug: "ajanta-caves",
     title: "Ajanta Caves",
     state: "Maharashtra",
     category: "Monuments",
@@ -24,6 +27,7 @@ const destinations: Destination[] = [
     description: "Witness ancient Buddhist rock-cut monuments, adorned with expressive murals and carvings dating back to the 2nd century BCE.",
   },
   {
+    slug: "hampi-monuments",
     title: "Hampi",
     state: "Karnataka",
     category: "Forts",
@@ -32,6 +36,7 @@ const destinations: Destination[] = [
     description: "Walk through the awe-inspiring stone ruins of the Vijayanagara Empire, showcasing spectacular monolithic monuments.",
   },
   {
+    slug: "konark-sun-temple",
     title: "Konark Sun Temple",
     state: "Odisha",
     category: "Temples",
@@ -40,6 +45,7 @@ const destinations: Destination[] = [
     description: "Admire the 13th-century engineering marvel sculpted as a colossal solar chariot dedicated to the Sun God.",
   },
   {
+    slug: "golden-temple",
     title: "Golden Temple",
     state: "Punjab",
     category: "Temples",
@@ -48,6 +54,7 @@ const destinations: Destination[] = [
     description: "Experience the serene spiritual beauty of Sri Harmandir Sahib, reflecting elegance on its surrounding sacred pool.",
   },
   {
+    slug: "nalanda-university",
     title: "Nalanda University",
     state: "Bihar",
     category: "Monasteries",
@@ -56,6 +63,7 @@ const destinations: Destination[] = [
     description: "Explore the ruins of one of the ancient world's greatest centers of higher learning and Buddhist scholarship.",
   },
   {
+    slug: "sanchi-stupa",
     title: "Sanchi Stupa",
     state: "Madhya Pradesh",
     category: "Monuments",
@@ -180,7 +188,10 @@ export const FeaturedDestinations: React.FC = () => {
                     {dest.category}
                   </span>
 
-                  <button className="flex items-center gap-2 text-brand-primary font-medium group/button">
+                  <Link
+                    href={`/heritage/${dest.slug}`}
+                    className="flex items-center gap-2 text-brand-primary font-medium group/button"
+                  >
 
                     Begin Journey
 
@@ -188,7 +199,7 @@ export const FeaturedDestinations: React.FC = () => {
                       className="h-4 w-4 transition-transform duration-300 group-hover/button:translate-x-1 group-hover/button:-translate-y-1"
                     />
 
-                  </button>
+                  </Link>
 
                 </div>
 
